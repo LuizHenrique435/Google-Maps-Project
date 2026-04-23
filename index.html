@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Maps Theme</title>
+
+    <style>
+        #map {
+            height: 100%;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            background: #0f172a;
+        }
+
+        .custom-map-control-button {
+            background-color: #1e293b;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, .5);
+            margin: 10px;
+            padding: 12px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .custom-map-control-button.light {
+            background-color: #ffffff;
+            color: #000;
+        }
+
+        .custom-map-control-button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="map"></div>
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC8h2fc98y9reDnO6c9gZvcwzoAetpaCf4&callback=initMap"
+        async defer></script>
+
+    <script>
+        let map;
+        let marker;
+        let infoWindow;
+        let isDark = true;
+
+        const darkStyle = [
+            { elementType: "geometry", stylers: [{ color: "#0f172a" }] },
+            { elementType: "labels.text.stroke", stylers: [{ color: "#0f172a" }] },
+            { elementType: "labels.text.fill", stylers: [{ color: "#94a3b8" }] },
+            { featureType: "road", elementType: "geometry", stylers: [{ color: "#1e293b" }] },
+            { featureType: "water", elementType: "geometry", stylers: [{ color: "#020617" }] },
+            { featureType: "poi", stylers: [{ visibility: "off" }] }
+        ];
+
+        function initMap() {
+            map = new google.maps.Map(document.getElementById("map"), {
+                center: { lat: -15.7801, lng: -47.9292 },
+                zoom: 5,
+                styles: darkStyle
+            });
+
+            infoWindow = new google.maps.InfoWindow();
+
+            const locationButton = document.createElement("button");
+            locationButton.textContent = "📍 Minha localização";
+            locationButton.classList.add("custom-map-control-button");
+
+            const themeButton = document.createElement("button");
+            themeButton.textContent = "🌙 Dark";
+            themeButton.classList.add("custom-map-control-button");
+
+            map.controls[google.maps.ControlPosition.TOP_CENTER].push(locationButton);
+            map.controls[google.maps.ControlPosition.TOP_RIGHT].push(themeButton);
+
+            locationButton.addEventListener("click", () => {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            const pos = {
+                                lat: position.coords.latitude,
+                                lng: position.coords.longitude,
+                            };
+
+                            map.setCenter(pos);
+                            map.setZoom(17);
+
+                            if (marker) {
+                                marker.setPosition(pos);
+                            } else {
+                                marker = new google.maps.Marker({
+                                    position: pos,
+                                    map: map,
+                                    title: "Você está aproximadamente aqui",
+                                });
+                            }
+
+                            infoWindow.setPosition(pos);
+                            infoWindow.setContent("Você está aproximadamente aqui 📍");
+                            infoWindow.open(map);
+                        },
+                        () => {
+                            alert("Não foi possível obter sua localização");
+                        }
+                    );
+                }
+            });
+
+            themeButton.addEventListener("click", () => {
+                isDark = !isDark;
+
+                if (isDark) {
+                    map.setOptions({ styles: darkStyle });
+                    document.body.style.background = "#0f172a";
+                    themeButton.textContent = "🌙 Dark";
+                    themeButton.classList.remove("light");
+                } else {
+                    map.setOptions({ styles: [] });
+                    document.body.style.background = "#ffffff";
+                    themeButton.textContent = "☀️ Light";
+                    themeButton.classList.add("light");
+                }
+            });
+        }
+
+        window.initMap = initMap;
+    </script>
+
+</body>
+
+</html>
